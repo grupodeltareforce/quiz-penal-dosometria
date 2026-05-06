@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quiz Direito Penal - Wallace Cavalcante</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1a252f; --accent: #d4af37; --success: #27ae60; --error: #e74c3c; --bg: #f0f2f5; --law: #2980b9; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: #333; line-height: 1.4; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: var(--primary); color: white; padding: 1.5rem 1rem; text-align: center; border-bottom: 4px solid var(--accent); }
+        header h1 { font-size: 1.2rem; text-transform: uppercase; margin-bottom: 5px; }
+        .container { width: 100%; max-width: 600px; margin: 0 auto; padding: 1rem; flex: 1; }
+        .stats-bar { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 8px; font-weight: 600; }
+        .progress-container { background: #dcdde1; height: 8px; border-radius: 10px; margin-bottom: 1.5rem; overflow: hidden; }
+        .progress-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.4s ease; }
+        .card { background: white; padding: 1.5rem; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1rem; }
+        .difficulty-badge { display: inline-block; padding: 3px 10px; border-radius: 5px; font-size: 0.7rem; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; }
+        .easy { background: #e3f2fd; color: #1976d2; }
+        .medium { background: #fff3e0; color: #f57c00; }
+        .hard { background: #ffebee; color: #d32f2f; }
+        .question-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 1.2rem; color: var(--primary); white-space: pre-line; }
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+        button.option { padding: 14px; border: 1px solid #ddd; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; font-size: 0.95rem; transition: 0.2s; }
+        button.option:active { background: #f8f9fa; transform: scale(0.98); }
+        .feedback { margin-top: 1rem; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; }
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .incorrect { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .extra-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn-tool { border: none; padding: 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-help { background: #f1f2f6; color: #57606f; }
+        .btn-law { background: #e1f5fe; color: var(--law); border: 1px solid #b3e5fc; }
+        .info-content { display: none; background: #fafafa; padding: 12px; margin-top: 5px; border-radius: 8px; font-size: 0.85rem; border-left: 3px solid var(--accent); animation: fadeIn 0.3s; }
+        .law-text { border-left-color: var(--law); font-family: 'Courier New', Courier, monospace; background: #f0f8ff; }
+        #next-btn { display: none; margin-top: 20px; width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        footer { padding: 1.5rem; text-align: center; font-size: 0.75rem; color: #95a5a6; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <p>DIREITO PENAL • DOSIMETRIA DA PENA</p>
+    <h1>Quiz de Fixação</h1>
+    <p>Autor: <strong>Wallace Cavalcante</strong></p>
+</header>
+
+<div class="container">
+    <div class="stats-bar">
+        <span>Questão <span id="current-q">1</span>/30</span>
+        <span>✅ <span id="score-correct">0</span> | ❌ <span id="score-wrong">0</span></span>
+    </div>
+    <div class="progress-container">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    <div id="quiz-area"></div>
+    <div id="final-screen" class="card" style="display:none; text-align:center;">
+        <h2>Simulado Concluído!</h2>
+        <div id="final-stats" style="margin: 1.5rem 0; font-size: 1.2rem; font-weight: bold;"></div>
+        <div id="orientation" style="text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; font-size: 0.9rem;"></div>
+        <button onclick="location.reload()" style="margin-top:20px; width:100%; padding:15px; background:var(--primary); color:white; border:none; border-radius:10px; cursor:pointer;">Reiniciar Quiz</button>
+    </div>
+</div>
+
+<footer>© 2026 Wallace Cavalcante • Material Acadêmico</footer>
+
+<script>
+const quizData = [
+    // 10 FÁCEIS
+    { level: "easy", q: "Quantas circunstâncias judiciais devem ser analisadas pelo juiz na 1ª fase (Art. 59)?", options: ["5", "7", "8", "12"], correct: 2, help: "São os elementos que definem a pena-base.", law: "Art. 59 - O juiz, atendendo à culpabilidade, aos antecedentes, à conduta social, à personalidade do agente, aos motivos, às circunstâncias e consequências do crime, bem como ao comportamento da vítima, estabelecerá, conforme seja necessário e suficiente para reprovação e prevenção do crime...", art: "Art. 59, CP" },
+    { level: "easy", q: "Qual artigo define o cálculo da multa?", options: ["Art. 58", "Art. 60", "Art. 68", "Art. 155"], correct: 1, help: "Trata da condição econômica do réu.", law: "Art. 60 - Na fixação da pena de multa o juiz deve atender, principalmente, à situação econômica do réu.", art: "Art. 60, CP" },
+    { level: "easy", q: "A reincidência sempre agrava a pena, salvo se for elementar do crime.", options: ["Certo", "Errado"], correct: 0, help: "É a primeira agravante listada no Art. 61.", law: "Art. 61 - São circunstâncias que sempre agravam a pena, quando não constituem ou qualificam o crime: I - a reincidência;", art: "Art. 61, I, CP" },
+    { level: "easy", q: "O sistema trifásico de fixação da pena está previsto em qual artigo?", options: ["Art. 59", "Art. 65", "Art. 67", "Art. 68"], correct: 3, help: "A ordem obrigatória de cálculo.", law: "Art. 68 - A pena-base será fixada atendendo-se ao critério do art. 59; em seguida serão consideradas as circunstâncias atenuantes e agravantes; por último, as causas de aumento e de diminuição.", art: "Art. 68, CP" },
+    { level: "easy", q: "A confissão espontânea perante autoridade é uma circunstância:", options: ["Agravante", "Atenuante", "Causa de aumento", "Causa de exclusão"], correct: 1, help: "Diminui a pena na 2ª fase.", law: "Art. 65 - São circunstâncias que sempre diminuem a pena: (...) III - ter o agente: (...) d) confessado espontaneamente, perante a autoridade, a autoria do crime;", art: "Art. 65, III, d, CP" },
+    { level: "easy", q: "O menor de 21 anos na data do fato tem direito a atenuante?", options: ["Não", "Sim, obrigatória", "Apenas em crimes leves", "Só se for primário"], correct: 1, help: "Critério etário de política criminal.", law: "Art. 65 - São circunstâncias que sempre diminuem a pena: I - ser o agente menor de 21 (vinte e um), na data do fato, ou maior de 70 (setenta) anos, na data da sentença;", art: "Art. 65, I, CP" },
+    { level: "easy", q: "O juiz pode aumentar a multa até o triplo se considerar ineficaz?", options: ["Não pode", "Sim, pelo Art. 60 §1º", "Sim, mas só o dobro", "Apenas para empresas"], correct: 1, help: "Critério de eficácia pecuniária.", law: "Art. 60, § 1º - A pena de multa pode ser aumentada até o triplo, se o juiz considerar que, em virtude da situação econômica do réu, é ineficaz, embora aplicada no máximo.", art: "Art. 60, §1º, CP" },
+    { level: "easy", q: "A circunstância que o juiz cria por ser relevante e favorável ao réu chama-se:", options: ["Indulto", "Atenuante Inominada", "Perdão", "Causa de Diminuição"], correct: 1, help: "Permite equidade no caso concreto.", law: "Art. 66 - A pena poderá ser ainda atenuada em razão de circunstância relevante, anterior ou posterior ao crime, embora não prevista expressamente em lei.", art: "Art. 66, CP" },
+    { level: "easy", q: "No concurso de agravantes e atenuantes, qual destas prepondera?", options: ["Motivos do crime", "Uso de arma", "Fuga", "Primariedade"], correct: 0, help: "Verifique o rol de preponderância do Art. 67.", law: "Art. 67 - No concurso de agravantes e atenuantes, a pena deve aproximar-se do limite indicado pelas circunstâncias que (...) preponderam, sendo as que resultam dos motivos determinantes do crime, da personalidade do agente e da reincidência.", art: "Art. 67, CP" },
+    { level: "easy", q: "Verifica-se a reincidência quando o agente comete novo crime depois de:", options: ["Ser indiciado", "Sentença definitiva anterior", "Ser preso em flagrante", "Terminar o inquérito"], correct: 1, help: "Exige trânsito em julgado.", law: "Art. 63 - Verifica-se a reincidência quando o agente comete novo crime, depois de passar em julgado a sentença que, no País ou no estrangeiro, o tenha condenado por crime anterior.", art: "Art. 63, CP" },
+
+    // 10 MEDIANAS (Enunciado 2 linhas / Certo-Errado)
+    { level: "medium", q: "Inquéritos policiais e ações penais em curso podem ser usados para agravar a pena-base a título de maus antecedentes.", options: ["Certo", "Errado"], correct: 1, help: "A jurisprudência protege a presunção de inocência.", law: "Súmula 444 STJ: É vedado utilizar inquéritos policiais e ações penais em curso para agravar a pena-base.", art: "Súmula 444, STJ" },
+    { level: "medium", q: "A gravidade em abstrato do delito, por si só, justifica a imposição de regime mais severo que o permitido pela pena.", options: ["Certo", "Errado"], correct: 1, help: "O juiz deve analisar o caso concreto, não a lei em tese.", law: "Súmula 718 STF: A opinião do julgador sobre a gravidade abstrata do crime não constitui motivação idônea para a imposição de regime mais severo do que o permitido segundo a pena aplicada.", art: "Súmula 718, STF" },
+    { level: "medium", q: "A imposição de regime mais severo exige motivação idônea, baseada em elementos reais do processo.", options: ["Certo", "Errado"], correct: 0, help: "O magistrado deve fundamentar por que a pena exige rigor maior.", law: "Súmula 719 STF: A imposição de regime de cumprimento de pena mais severo do que a pena aplicada permitir exige motivação idônea.", art: "Súmula 719, STF" },
+    { level: "medium", q: "É proibido usar a mesma condenação para caracterizar maus antecedentes na 1ª fase e reincidência na 2ª fase.", options: ["Certo", "Errado"], correct: 0, help: "Evita-se o castigo duplo pelo mesmo fato.", law: "Princípio do Non Bis in Idem (STJ): Uma mesma condenação não pode ser valorada como maus antecedentes e reincidência simultaneamente.", art: "Jurisprudência STJ" },
+    { level: "medium", q: "O comportamento da vítima é circunstância que o juiz deve analisar para possivelmente agravar a pena do réu.", options: ["Certo", "Errado"], correct: 1, help: "O comportamento da vítima nunca prejudica o réu.", law: "Art. 59: (...) comportamento da vítima (...). Interpretação Jurisprudencial: Serve apenas para atenuar ou manter a pena no mínimo legal.", art: "Art. 59, CP" },
+    { level: "medium", q: "Não prevalece a reincidência se entre a extinção da pena anterior e o novo crime decorreram mais de 5 anos.", options: ["Certo", "Errado"], correct: 0, help: "Sistema do período depurador.", law: "Art. 64 - Para efeito de reincidência: I - não prevalece a condenação anterior, se entre a data do cumprimento ou extinção da pena e a infração posterior tiver decorrido período de tempo superior a 5 (cinco) anos...", art: "Art. 64, I, CP" },
+    { level: "medium", q: "Na dosimetria da multa, o juiz deve considerar prioritariamente a gravidade do crime, e não a conta bancária do réu.", options: ["Certo", "Errado"], correct: 1, help: "A multa penal no Brasil foca na capacidade de pagamento.", law: "Art. 60 - Na fixação da pena de multa o juiz deve atender, principalmente, à situação econômica do réu.", art: "Art. 60, CP" },
+    { level: "medium", q: "As atenuantes genéricas da 2ª fase podem reduzir a pena para abaixo do mínimo legal cominado ao crime.", options: ["Certo", "Errado"], correct: 1, help: "Embora polêmico, há uma súmula que veda isso.", law: "Súmula 231 STJ: A incidência da circunstância atenuante não pode conduzir à redução da pena abaixo do mínimo legal.", art: "Súmula 231, STJ" },
+    { level: "medium", q: "A reincidência impede, em regra, a substituição da pena privativa de liberdade por restritiva de direitos.", options: ["Certo", "Errado"], correct: 0, help: "A reincidência em crime doloso é óbice legal (Art. 44).", law: "Art. 44 - As penas restritivas de direitos são autônomas e substituem as privativas de liberdade, quando: (...) II - o réu não for reincidente em crime doloso;", art: "Art. 44, II, CP" },
+    { level: "medium", q: "Agrava-se a pena para quem promove, organiza a cooperação no crime ou dirige a atividade dos demais agentes.", options: ["Certo", "Errado"], correct: 0, help: "Punição maior para o líder do grupo.", law: "Art. 62 - A pena será ainda agravada em relação ao agente que: I - promove ou organiza a cooperação no crime ou dirige a atividade dos demais agentes;", art: "Art. 62, I, CP" },
+
+    // 10 DIFÍCEIS (OAB / Casos Longos)
+    { level: "hard", q: "Tício, 20 anos na data do fato, comete roubo. Ele confessa o crime em juízo. O juiz aplica as atenuantes da menoridade e confissão, reduzindo a pena para abaixo do mínimo. A acusação recorre. Com base na Súmula 231 do STJ:", options: ["O recurso deve ser provido, pois atenuantes não furam o mínimo legal.", "O recurso deve ser negado, pois a menoridade é direito absoluto.", "O recurso deve ser provido apenas quanto à confissão.", "O recurso deve ser negado em respeito à individualização da pena."], correct: 0, help: "Segunda fase respeita os limites da lei.", law: "Súmula 231 STJ: A incidência da circunstância atenuante não pode conduzir à redução da pena abaixo do mínimo legal.", art: "Súmula 231, STJ" },
+    { level: "hard", q: "Mário possui 3 condenações definitivas anteriores. O juiz usa uma para reincidência, outra para maus antecedentes e a terceira para fundamentar regime fechado. Essa sentença está:", options: ["Correta, pois são condenações distintas.", "Incorreta, pois configura Bis in Idem.", "Incorreta, pois só pode usar uma condenação.", "Correta apenas se os crimes forem iguais."], correct: 0, help: "Havendo múltiplas condenações, podem ser distribuídas na dosimetria.", law: "Jurisprudência: Quando o réu possui diversas condenações, é possível utilizar uma para reincidência e as demais como maus antecedentes na fixação da pena-base.", art: "Jurisprudência Consolidada" },
+    { level: "hard", q: "O juiz fixou pena de 4 anos e 2 meses. Como o crime era grave (extorsão), determinou regime inicial fechado, sem citar fatos concretos do processo. O advogado deve alegar:", options: ["Súmula 444 STJ", "Súmula 718 STF", "Art. 59 literal", "Inexistência de reincidência"], correct: 1, help: "Gravidade abstrata não sobe regime.", law: "Súmula 718 STF: A opinião do julgador sobre a gravidade abstrata do crime não constitui motivação idônea para a imposição de regime mais severo.", art: "Súmula 718, STF" },
+    { level: "hard", q: "No cálculo trifásico, o magistrado aplica primeiro a pena-base, depois as agravantes e, por fim, uma causa de aumento de 1/3 prevista na Parte Especial. Qual ordem ele seguiu?", options: ["Sistema Nelson Hungria (Trifásico)", "Sistema Bifásico", "Cálculo Aleatório", "Critério de Roberto Lyra"], correct: 0, help: "É o método padrão brasileiro.", law: "Art. 68 - A pena-base será fixada atendendo-se ao critério do art. 59; em seguida serão consideradas as circunstâncias atenuantes e agravantes; por último, as causas de aumento e de diminuição.", art: "Art. 68, CP" },
+    { level: "hard", q: "Se houver concurso entre a atenuante da confissão espontânea e a agravante da reincidência, o entendimento majoritário do STJ é de que:", options: ["A reincidência sempre prevalece.", "A confissão sempre prevalece.", "Ocorre a compensação entre as duas.", "O juiz escolhe a que preferir."], correct: 2, help: "Ambas são consideradas igualmente preponderantes.", law: "Jurisprudência (STJ): É possível a compensação da agravante da reincidência com a atenuante da confissão espontânea, por serem ambas igualmente preponderantes.", art: "Compensação de Penas" },
+    { level: "hard", q: "O réu comete crime sob coação a que podia resistir, ou em cumprimento de ordem de autoridade superior. Isso gera:", options: ["Atenuante de pena", "Exclusão de crime", "Agravante de pena", "Aumento de 1/2"], correct: 0, help: "Diferente da coação irresistível (que exclui o crime).", law: "Art. 65 - São circunstâncias que sempre diminuem a pena: (...) III - ter o agente: (...) c) cometido o crime sob coação a que podia resistir, ou em cumprimento de ordem de autoridade superior...", art: "Art. 65, III, c, CP" },
+    { level: "hard", q: "O indivíduo que comete novo crime 7 anos após o cumprimento da pena anterior é considerado:", options: ["Reincidente", "Primário com maus antecedentes", "Primário sem antecedentes", "Reincidente genérico"], correct: 1, help: "Passou o prazo depurador de 5 anos.", law: "Art. 64, I: Não prevalece a condenação anterior se decorridos mais de 5 anos. No entanto, para o STF, tal condenação pode ser valorada como maus antecedentes (perpétuos).", art: "Art. 64, I vs Art. 59" },
+    { level: "hard", q: "A pena de multa será paga dentro de quantos dias depois de transitada em julgado a sentença?", options: ["5 dias", "10 dias", "30 dias", "60 dias"], correct: 1, help: "Prazo para execução voluntária da multa.", law: "Art. 50 - A multa deve ser paga dentro de 10 (dez) dias depois de transitada em julgado a sentença.", art: "Art. 50, CP" },
+    { level: "hard", q: "O juiz reconhece que o réu agiu por motivo de relevante valor moral. Na dosimetria, ele deve aplicar isso como:", options: ["Agravante", "Atenuante", "Causa de aumento", "Qualificadora"], correct: 1, help: "Motivo nobre diminui a reprovabilidade.", law: "Art. 65, III, a - cometido o crime por motivo de relevante valor social ou moral;", art: "Art. 65, III, a, CP" },
+    { level: "hard", q: "Se o juiz deixa de analisar uma das 8 circunstâncias do Art. 59 na sentença, a decisão é:", options: ["Válida", "Nula por falta de fundamentação", "Correta se a pena for mínima", "Anulável apenas pela defesa"], correct: 1, help: "Todas as circunstâncias devem ser fundamentadas.", law: "Art. 93, IX, CF/88: Todos os julgamentos dos órgãos do Poder Judiciário serão públicos e fundamentadas todas as decisões, sob pena de nulidade.", art: "Fundamentação das Decisões" }
+];
+
+let cur = 0, ok = 0, err = 0;
+
+function render() {
+    const q = quizData[cur];
+    document.getElementById('quiz-area').innerHTML = `
+        <div class="card">
+            <span class="difficulty-badge ${q.level}">${q.level}</span>
+            <div class="question-text">${q.q}</div>
+            <div class="options-grid">${q.options.map((o, i) => `<button class="option" onclick="check(${i})">${o}</button>`).join('')}</div>
+            <div class="extra-btns">
+                <button class="btn-tool btn-help" onclick="toggle('h')">💡 Ajuda/Exemplo</button>
+                <button class="btn-tool btn-law" onclick="toggle('l')">⚖️ Lei Seca</button>
+            </div>
+            <div id="h" class="info-content italic">${q.help}</div>
+            <div id="l" class="info-content law-text"><b>${q.art}:</b><br>${q.law}</div>
+            <div id="fb" class="feedback"></div>
+            <button id="next-btn" onclick="next()">Próxima Questão</button>
+        </div>`;
+}
+
+window.toggle = (id) => {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+window.check = (idx) => {
+    const q = quizData[cur], fb = document.getElementById('fb');
+    document.querySelectorAll('.option').forEach(b => b.disabled = true);
+    fb.style.display = 'block';
+    if(idx === q.correct) {
+        ok++; fb.className = 'feedback correct'; fb.innerHTML = `<b>Correto!</b>`;
+    } else {
+        err++; fb.className = 'feedback incorrect'; fb.innerHTML = `<b>Errado!</b> A resposta é: ${q.options[q.correct]}`;
+    }
+    document.getElementById('score-correct').innerText = ok;
+    document.getElementById('score-wrong').innerText = err;
+    document.getElementById('next-btn').style.display = 'block';
+}
+
+window.next = () => {
+    cur++;
+    if(cur < 30) {
+        document.getElementById('progress').style.width = (cur/30*100)+'%';
+        document.getElementById('current-q').innerText = cur+1;
+        render();
+    } else {
+        document.getElementById('quiz-area').style.display = 'none';
+        const fs = document.getElementById('final-screen'); fs.style.display = 'block';
+        document.getElementById('final-stats').innerText = `Acertos: ${ok} | Erros: ${err}`;
+        let m = ok >= 25 ? "Excepcional! Praticamente um especialista em dosimetria." : ok >= 15 ? "Bom resultado. Revise as Súmulas para não cair em pegadinhas." : "Foque na leitura da Lei Seca e nos Artigos 59 e 68.";
+        document.getElementById('orientation').innerHTML = `<b>Dica:</b> ${m}<br><br><b>Recomendação:</b> Publique este quiz no GitHub e revise diariamente.`;
+    }
+}
+
+render();
+</script>
+</body>
+</html>
